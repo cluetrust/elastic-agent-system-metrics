@@ -15,7 +15,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-//go:build aix || darwin || freebsd || linux || solaris
+//go:build aix || darwin || freebsd || linux
 
 package filesystem
 

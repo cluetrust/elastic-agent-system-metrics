@@ -15,7 +15,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-//go:build darwin || freebsd || linux || openbsd || windows
+//go:build darwin || freebsd || linux || openbsd || windows || solaris
 
 package filesystem
 
@@ -64,6 +64,11 @@ func (u UsedVals) IsZero() bool {
 var debugf = logp.MakeDebug("libbeat.filesystem")
 
 func getFSPath(hostfs resolve.Resolver) string {
+	// illumos/solaris use /etc/mnttab; there is no /proc/self/mounts.
+	// Note: on illumos the build tag "solaris" matches, but runtime.GOOS is "illumos".
+	if runtime.GOOS == "solaris" || runtime.GOOS == "illumos" {
+		return hostfs.ResolveHostFS("/etc/mnttab")
+	}
 	// Do a little work to make sure we don't break anything.
 	// This code would previously just blindly just search for /etc/mtab
 	// This wasn't available on certain containerized workflows,
